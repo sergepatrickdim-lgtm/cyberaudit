@@ -141,3 +141,9 @@ dist
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 .vite/
+config.js
+cyberaudit.db
+node_modules/
+config.js
+cyberaudit.db
+node_modules/
