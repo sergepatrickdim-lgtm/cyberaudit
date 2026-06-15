@@ -244,7 +244,17 @@
 
   <div id="tab-single">
     <div class="scan-bar">
-      <input type="text" id="target" placeholder="ENTREZ UNE IP - EX: 192.168.1.89 (puis Entree)" autofocus>
+      <input type="text" id="target" placeholder="ENTREZ UNE IP - EX: 192.168.1.89 (puis Entree)" autofocus style="flex: 2;">
+      <select id="country" style="background: var(--panel); border: 1px solid var(--panel-border); color: var(--neon); font-family: 'Share Tech Mono', monospace; font-size: 13px; padding: 12px; border-radius: 3px; flex: 1;">
+        <option value="Burkina Faso">Burkina Faso</option>
+        <option value="Allemagne">Allemagne</option>
+        <option value="France">France</option>
+        <option value="Cote d'Ivoire">Cote d Ivoire</option>
+        <option value="Senegal">Senegal</option>
+        <option value="Mali">Mali</option>
+        <option value="Canada">Canada</option>
+        <option value="International">International / Autre</option>
+      </select>
       <button id="scanBtn" onclick="runFullScan()">[ LANCER LE SCAN ]</button>
     </div>
 
@@ -360,9 +370,10 @@
         document.getElementById('statusBadge').textContent = 'ANALYSE IA...';
         addLog('analyse IA en cours...');
 
+        const country = document.getElementById('country').value;
         const analyzeRes = await fetch('/api/analyze', {
           method: 'POST', headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify({ scanResult: lastScanResult, target: target })
+          body: JSON.stringify({ scanResult: lastScanResult, target: target, country: country })
         });
         const data = await analyzeRes.json();
 

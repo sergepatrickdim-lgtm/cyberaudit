@@ -42,23 +42,52 @@ app.post('/api/scan', (req, res) => {
   });
 });
 
+async function searchLegislation(country) {
+  try {
+    const response = await fetch('https://api.tavily.com/search', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        api_key: config.tavilyApiKey,
+        query: `legislation cybersecurite protection donnees personnelles ${country} 2025 2026`,
+        search_depth: 'basic',
+        max_results: 4
+      })
+    });
+    const data = await response.json();
+    if (!data.results) return '';
+    return data.results.map(r => `- ${r.title}: ${r.content.slice(0, 300)}`).join('\n');
+  } catch (e) {
+    console.error('Erreur Tavily:', e.message);
+    return '';
+  }
+}
+
 app.post('/api/analyze', async (req, res) => {
-  const { scanResult, target } = req.body;
+  const { scanResult, target, country } = req.body;
+  const pays = country || 'International';
 
-  const prompt = `Tu es un expert en cybersecurite specialise en conformite (ISO 27001, NIST CSF, CIS Controls) pour l'Afrique de l'Ouest.
+  console.log(`Recherche legislation pour: ${pays}`);
+  const legislationContext = await searchLegislation(pays);
 
-Voici les resultats bruts d'un scan Nmap pour la cible ${target} :
+  const prompt = `Tu es un expert en cybersecurite specialise en conformite internationale (ISO 27001, NIST CSF, CIS Controls) et en reglementation locale.
+
+Voici les resultats bruts d'un scan Nmap pour la cible ${target}, situee en ${pays} :
 
 ${scanResult}
+
+Contexte reglementaire actuel pour ${pays} (issu de recherches recentes) :
+${legislationContext || 'Aucune information specifique trouvee - base-toi uniquement sur les frameworks internationaux.'}
 
 Reponds en JSON STRICT avec cette structure exacte (rien d'autre avant/apres) :
 {
   "risk_score": <nombre entier de 0 a 10, 10 = tres risque>,
   "summary": "<resume en 2 phrases>",
   "findings": [
-    {"level": "CRITIQUE|ELEVE|MOYEN|FAIBLE", "title": "...", "explanation": "...", "framework_ref": "...", "recommendation": "..."}
+    {"level": "CRITIQUE|ELEVE|MOYEN|FAIBLE", "title": "...", "explanation": "...", "framework_ref": "<framework international ET si pertinent reference locale du contexte fourni>", "recommendation": "..."}
   ],
-  "action_plan": ["<action 1>", "<action 2>", "..."]
+  "action_plan": ["<action 1>", "<action 2>", "..."],
+  "legislation_note": "<1-2 phrases resumant le cadre legal applicable en ${pays}, base sur le contexte fourni>"
 }`;
 
   try {
